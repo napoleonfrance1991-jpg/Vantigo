@@ -1,24 +1,389 @@
-This is free and unencumbered software released into the public domain.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vantigo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body {
+      font-family: 'Press Start 2P', cursive;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
 
-Anyone is free to copy, modify, publish, use, compile, sell, or
-distribute this software, either in source code form or as a compiled
-binary, for any purpose, commercial or non-commercial, and by any
-means.
+    header {
+      background: #ff0055;
+      padding: 18px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 0 15px rgba(255,0,85,0.5);
+    }
 
-In jurisdictions that recognize copyright laws, the author or authors
-of this software dedicate any and all copyright interest in the
-software to the public domain. We make this dedication for the benefit
-of the public at large and to the detriment of our heirs and
-successors. We intend this dedication to be an overt act of
-relinquishment in perpetuity of all present and future rights to this
-software under copyright law.
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 1.4em;
+      text-shadow: 2px 2px #000;
+    }
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
-OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-OTHER DEALINGS IN THE SOFTWARE.
+    .logo-arrow {
+      width: 32px;
+      height: 40px;
+      background: linear-gradient(135deg, #4A90E2, #0077CC);
+      clip-path: polygon(50% 0%, 100% 40%, 70% 40%, 70% 100%, 30% 100%, 30% 40%, 0% 40%);
+      animation: float 3s ease-in-out infinite;
+    }
 
-For more information, please refer to <https://unlicense.org>
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255,255,255,0.1);
+      padding: 12px 0;
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 0 10px #ff0055;
+    }
+
+    nav button {
+      background: none;
+      border: 2px solid #ff0055;
+      color: #fff;
+      font-size: 0.75em;
+      padding: 10px 12px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: 0.3s;
+      font-family: 'Press Start 2P', cursive;
+    }
+
+    nav button:hover {
+      background: #ff0055;
+      color: #000;
+      transform: scale(1.05);
+    }
+
+    nav button.active {
+      background: #ff0055;
+      color: #000;
+      font-weight: bold;
+    }
+
+    main { padding: 20px; }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      padding: 16px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      box-shadow: 0 0 12px #ff0055;
+      transition: 0.3s;
+      border: 1px solid rgba(255,0,85,0.2);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 20px #ff3377;
+    }
+
+    .card h3 { margin: 0 0 8px 0; font-size: 1em; color: #4A90E2; }
+    .card p { margin: 0 0 12px 0; font-size: 0.8em; line-height: 1.4; }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 16px 0;
+      border-radius: 8px;
+      border: 2px solid #ff0055;
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.8em;
+    }
+
+    input::placeholder, textarea::placeholder { color: #aaa; }
+
+    button.submit {
+      background: #ff0055;
+      color: #000;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.8em;
+      transition: 0.3s;
+      width: 100%;
+    }
+
+    button.submit:hover {
+      background: #ff3377;
+      transform: scale(1.03);
+    }
+
+    .hidden { display: none; }
+
+    #filterBar {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    #chatWindow {
+      max-height: 320px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      border: 2px solid #ff0055;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .chatMessage {
+      background: rgba(255,255,255,0.1);
+      padding: 10px 14px;
+      margin: 6px 0;
+      border-radius: 10px;
+      font-size: 0.75em;
+      max-width: 85%;
+      word-wrap: break-word;
+    }
+
+    .chatMessage.you {
+      background: #ff0055;
+      color: #000;
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .chat-input-container {
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input-container input {
+      flex: 1;
+    }
+
+    @media (max-width: 480px) {
+      nav { flex-wrap: wrap; }
+      nav button { margin: 4px; font-size: 0.7em; padding: 8px; }
+      .logo-container { font-size: 1.2em; }
+      .logo-arrow { width: 28px; height: 35px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <div class="logo-arrow"></div>
+    <div>VANTIGO</div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('search')">Search</button>
+  <button onclick="showSection('post')">Post</button>
+  <button onclick="showSection('profile')">Profile</button>
+  <button onclick="showSection('messages')">Messages</button>
+</nav>
+
+<main>
+  <!-- Search -->
+  <section id="search">
+    <div id="filterBar">
+      <input type="text" id="searchInput" placeholder="Search services..." oninput="filterCards()">
+    </div>
+    <div id="searchResults"></div>
+  </section>
+
+  <!-- Post -->
+  <section id="post" class="hidden">
+    <h2>Post Service</h2>
+    <input type="text" id="serviceTitle" placeholder="Title">
+    <textarea id="serviceDesc" placeholder="Description" rows="3"></textarea>
+    <button class="submit" onclick="addService()">Post Service</button>
+    <h3 style="margin-top:20px;">Your Posts:</h3>
+    <div id="postedServices"></div>
+  </section>
+
+  <!-- Profile -->
+  <section id="profile" class="hidden">
+    <h2>Profile</h2>
+    <p><strong>Name:</strong> <span id="profileName">User</span></p>
+    <p><strong>Email:</strong> <span id="profileEmail">—</span></p>
+    <p><strong>Skills:</strong> <span id="profileSkills">—</span></p>
+    <button class="submit" onclick="editProfile()">Edit</button>
+  </section>
+
+  <!-- Messages -->
+  <section id="messages" class="hidden">
+    <h2>Messages</h2>
+    <div id="chatWindow"></div>
+    <div class="chat-input-container">
+      <input type="text" id="chatInput" placeholder="Type message..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="submit" onclick="sendMessage()">Send</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Telegram Web App
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+
+  // Profile from Telegram
+  const user = tg.initDataUnsafe?.user;
+  const profile = JSON.parse(localStorage.getItem('vantigo_profile')) || {
+    name: user?.first_name || "User",
+    email: user?.username ? `${user.username}@t.me` : "—",
+    skills: "Freelancer"
+  };
+
+  document.getElementById('profileName').textContent = profile.name;
+  document.getElementById('profileEmail').textContent = profile.email;
+  document.getElementById('profileSkills').textContent = profile.skills;
+
+  const defaultJobs = [
+    { title: "Web Developer Needed", desc: "Need a full-stack dev for React + Node project." },
+    { title: "Logo Designer", desc: "Create modern logo for startup." },
+    { title: "SMM Manager", desc: "Manage Instagram & TikTok campaigns." }
+  ];
+
+  function showSection(section) {
+    document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(section).classList.remove('hidden');
+    document.querySelector(`nav button[onclick="showSection('${section}')"]`).classList.add('active');
+
+    if (section === 'search') renderSearch();
+    if (section === 'post') renderPostedServices();
+  }
+
+  function renderSearch() {
+    const container = document.getElementById('searchResults');
+    container.innerHTML = '';
+    const userServices = JSON.parse(localStorage.getItem('vantigo_services') || '[]');
+    [...defaultJobs, ...userServices].forEach((job, i) => {
+      const isUser = i >= defaultJobs.length;
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <h3>${escape(job.title)}</h3>
+        <p>${escape(job.desc)}</p>
+        <button class="submit" onclick="contact('${escape(job.title)}', ${isUser ? i - defaultJobs.length : i}, '${isUser ? 'posted' : 'search'}')">
+          Contact
+        </button>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function filterCards() {
+    const input = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('#searchResults .card').forEach(card => {
+      card.style.display = card.textContent.toLowerCase().includes(input) ? 'block' : 'none';
+    });
+  }
+
+  function addService() {
+    const title = document.getElementById('serviceTitle').value.trim();
+    const desc = document.getElementById('serviceDesc').value.trim();
+    if (title && desc) {
+      const services = JSON.parse(localStorage.getItem('vantigo_services') || '[]');
+      services.push({ title, desc });
+      localStorage.setItem('vantigo_services', JSON.stringify(services));
+      document.getElementById('serviceTitle').value = '';
+      document.getElementById('serviceDesc').value = '';
+      renderPostedServices();
+      renderSearch();
+      alert('Posted!');
+      showSection('search');
+    } else {
+      alert('Fill all fields!');
+    }
+  }
+
+  function renderPostedServices() {
+    const container = document.getElementById('postedServices');
+    container.innerHTML = '';
+    const services = JSON.parse(localStorage.getItem('vantigo_services') || '[]');
+    services.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <h3>${escape(s.title)}</h3>
+        <p>${escape(s.desc)}</p>
+        <button class="submit" onclick="contact('${escape(s.title)}', ${i}, 'posted')">Contact</button>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function contact(title, index, type) {
+    const name = prompt(`Your name for "${title}":`) || "Anonymous";
+    addChatMessage(`You contacted ${type === 'search' ? 'provider' : 'client'} of "${title}" as ${name}`, true);
+  }
+
+  function editProfile() {
+    const name = prompt("Name:", profile.name) || profile.name;
+    const email = prompt("Email:", profile.email) || profile.email;
+    const skills = prompt("Skills:", profile.skills) || profile.skills;
+
+    profile.name = name; profile.email = email; profile.skills = skills;
+    localStorage.setItem('vantigo_profile', JSON.stringify(profile));
+
+    document.getElementById('profileName').textContent = name;
+    document.getElementById('profileEmail').textContent = email;
+    document.getElementById('profileSkills').textContent = skills;
+  }
+
+  function addChatMessage(msg, isYou = false) {
+    const chat = document.getElementById('chatWindow');
+    const div = document.createElement('div');
+    div.className = 'chatMessage' + (isYou ? ' you' : '');
+    div.textContent = msg;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (msg) {
+      addChatMessage('You: ' + msg, true);
+      input.value = '';
+      setTimeout(() => addChatMessage('Support: We received your message!'), 800);
+    }
+  }
+
+  function escape(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Init
+  window.onload = () => {
+    renderSearch();
+    renderPostedServices();
+  };
+</script>
+
+</body>
+</html>
